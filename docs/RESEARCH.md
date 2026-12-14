@@ -4,6 +4,10 @@ PropertyPixel tells whether a Sydney apartment building was built before 1990 fr
 
 Tested 14 December 2026 from a cloud container. Bot checks can differ from a home connection, so a site marked blocked here may still open in your own browser.
 
+## Decision
+
+Picked on 14 December 2026: backend A (OpenCLIP zero-shot) and source 1 (NSW ePlanning API with StrataHub). The Ollama engine was removed from the code.
+
 ## Part 1. Seven backends
 
 | # | Backend | How it works | Cost to run | Needs training data | Tested here |
@@ -22,7 +26,7 @@ Left out because they cost credits or need a paid key: Google Vision, AWS Rekogn
 
 **A. OpenCLIP zero-shot with NSW records (Recommended).** Built and working in this repo. Your 4 old example photos scored 0.98 to 1.00. The 3 new buildings scored 0.00 to 0.02. It runs on a laptop CPU. Its weak spot is an unusual building the prompts don't describe, such as a 1980s rendered block. Reference photos in `backend/examples/old` and `backend/examples/new` fix most of those cases, and a few dozen photos are enough to help.
 
-**B. Local vision LLM through Ollama.** Also wired in (`ENGINE=ollama`). It gives a reason in words and a decade guess, which is easier to trust. It is slower, needs a stronger machine and can give a different answer on a rerun. I couldn't run it in this container, so it is untested.
+**B. Local vision LLM through Ollama.** It gives a reason in words and a decade guess, which is easier to trust. It is slower, needs a stronger machine and can give a different answer on a rerun. It was not tested and is not in the code.
 
 ## Part 2. Public sources for photos and data
 

@@ -116,6 +116,20 @@ async def strata_plan(client: httpx.AsyncClient, plan_number: int) -> dict | Non
     return feats[0]["attributes"] if feats else None
 
 
+async def strata_at_point(client: httpx.AsyncClient, x: float, y: float) -> dict | None:
+    """Strata plan whose boundary contains a Web Mercator point (the lot centre)."""
+    r = await client.get(STRATAHUB, params={
+        "geometry": f"{x},{y}", "geometryType": "esriGeometryPoint", "inSR": 3857,
+        "spatialRel": "esriSpatialRelIntersects",
+        "outFields": "plannumber,registrationdate,lottotal,address",
+        "returnGeometry": "false", "f": "json",
+    })
+    feats = r.json().get("features", [])
+    # Oldest plan first: a later plan on the same land is usually a redevelopment or subdivision.
+    feats.sort(key=lambda f: f["attributes"].get("registrationdate") or 0)
+    return feats[0]["attributes"] if feats else None
+
+
 async def strata_by_street(client: httpx.AsyncClient, number: str, street_and_suburb: str) -> dict | None:
     """Fallback when the address search fails: scan StrataHub for the street and match number ranges."""
     safe = street_and_suburb.replace("'", "")
@@ -189,6 +203,7 @@ async def lookup(address: str) -> dict:
     async with httpx.AsyncClient(timeout=20, headers=HEADERS) as client:
         hit = await find_property(client, address)
         lonlat = None
+        centre = None
         plan_type = None
         if hit:
             out["matched_address"] = hit["address"]
@@ -199,6 +214,7 @@ async def lookup(address: str) -> dict:
             if ring:
                 cx = sum(p[0] for p in ring) / len(ring)
                 cy = sum(p[1] for p in ring) / len(ring)
+                centre = (cx, cy)
                 lonlat = mercator_to_lonlat(cx, cy)
             sps = [int(p[2:]) for p in plans if p.startswith("SP")]
             if sps:
@@ -208,7 +224,13 @@ async def lookup(address: str) -> dict:
                     out["strata"] = {**s, "registrationdate": _ms_to_date(s.get("registrationdate"))}
             elif any(p.startswith("DP") for p in plans):
                 plan_type = "DP"
-        if not out["strata"] and parts["number"]:
+        if not out["strata"] and centre and plan_type != "DP":
+            s = await strata_at_point(client, *centre)
+            if s:
+                plan_type = "SP"
+                out["strata"] = {**s, "registrationdate": _ms_to_date(s.get("registrationdate"))}
+                out["notes"].append(f"Matched strata plan by map position: {s.get('address')}")
+        if not hit and parts["number"]:
             s = await strata_by_street(client, parts["number"], parts["rest"])
             if s:
                 plan_type = "SP"

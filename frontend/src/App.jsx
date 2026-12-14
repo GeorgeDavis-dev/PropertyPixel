@@ -147,6 +147,7 @@ export default function App() {
                 <strong>{pct(result.image.p_pre1990)}</strong> looks pre-1990 ({result.image.engine})
               </p>
               <p className="reason">{result.image.reason}</p>
+              {result.image.cropped_from_screenshot && <p className="note">Photo cut out of a screenshot.</p>}
             </section>
           )}
           <Records records={result.records} />

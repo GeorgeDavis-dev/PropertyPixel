@@ -26,16 +26,23 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173, type an address like `5/20 Bayley Street Marrickville` and add a photo or an image link.
+Open http://localhost:5173, type an address like `5/20 Bayley Street Marrickville` and add a photo, a screenshot or an image link.
 
-## Choosing the image engine
+## Screenshots work as they are
 
-- `ENGINE=clip` (default) runs OpenCLIP ViT-B-32 on the CPU.
-- `ENGINE=ollama` sends the photo to a local Ollama model. Install Ollama, run `ollama pull qwen2.5vl:7b`, then start the backend with `ENGINE=ollama`. Set `OLLAMA_MODEL` to try another model.
+You can upload a phone screenshot of a listing photo straight from the app you browse with. The backend cuts the photo out of the white screen around it before it scores it.
 
 ## Teaching it with your own photos
 
 Put photos in `backend/examples/old` (built before 1990) and `backend/examples/new` (built 1990 or later), then restart the backend. They are blended into what the CLIP engine compares against. Crop each photo to the building.
+
+## Tests
+
+```bash
+cd backend
+pytest tests/test_logic.py       # fast, no network
+pytest tests/test_examples.py    # checks the 7 example buildings against live NSW data
+```
 
 ## How the score is made
 

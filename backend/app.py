@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import asyncio
 import io
+import threading
+from contextlib import asynccontextmanager
 
 import httpx
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -16,17 +18,27 @@ from PIL import Image
 import propertydata
 from classifier import load_engine
 
-app = FastAPI(title="PropertyPixel")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
-
 _engine = None
+_engine_lock = threading.Lock()
 
 
 def engine():
     global _engine
-    if _engine is None:
-        _engine = load_engine()
+    with _engine_lock:
+        if _engine is None:
+            _engine = load_engine()
     return _engine
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    # Load CLIP in the background so the first check doesn't wait for the model.
+    asyncio.get_running_loop().run_in_executor(None, engine)
+    yield
+
+
+app = FastAPI(title="PropertyPixel", lifespan=lifespan)
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
 def combine(image: dict | None, records: dict) -> dict:
