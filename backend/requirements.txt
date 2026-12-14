@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+python-multipart
+httpx
+pillow
+open_clip_torch
+# CPU wheels: pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision

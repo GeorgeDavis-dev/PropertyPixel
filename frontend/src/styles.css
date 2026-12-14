@@ -1,0 +1,45 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: #f4f1ec;
+  color: #1f1d1a;
+}
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+header h1 { margin: 0 0 4px; color: #9a3b1f; }
+header p { margin: 0 0 20px; color: #5b554d; }
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.card h2 { margin: 0 0 10px; font-size: 1.05rem; }
+form label { display: block; margin-bottom: 12px; font-weight: 600; font-size: 0.9rem; }
+form input { display: block; width: 100%; margin-top: 4px; padding: 10px; font: inherit; font-weight: 400;
+  border: 1px solid #d6d0c7; border-radius: 8px; }
+button { width: 100%; padding: 12px; border: 0; border-radius: 8px; background: #9a3b1f; color: #fff;
+  font: inherit; font-weight: 600; cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: wait; }
+.preview { width: 100%; max-height: 320px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; }
+.verdict { border-radius: 12px; padding: 18px; margin-bottom: 16px; color: #fff; }
+.verdict.pre-1990 { background: #9a3b1f; }
+.verdict.post-1990 { background: #3d5a6c; }
+.verdict.unsure { background: #8a7f6e; }
+.verdict-label { font-size: 1.4rem; font-weight: 700; }
+.verdict-score { opacity: 0.9; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0 0 10px; }
+dt { color: #5b554d; }
+dd { margin: 0; }
+.reason { margin: 6px 0 0; }
+.note { color: #5b554d; font-size: 0.85rem; }
+.error { color: #b00020; }
+.aerials { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.aerials figure { margin: 0; position: relative; }
+.aerials img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: #ddd; }
+.aerials figcaption { text-align: center; font-size: 0.8rem; font-weight: 600; }
+.tile { position: relative; }
+.marker { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 2px solid #ff3b30;
+  border-radius: 50%; pointer-events: none; }
+.credit { font-size: 0.75rem; color: #8a7f6e; margin: 8px 0 0; }
