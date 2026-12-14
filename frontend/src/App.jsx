@@ -1,5 +1,9 @@
 import { useState } from 'react'
 
+// Where the backend lives. Empty means the same site (the Vite dev proxy).
+// On Cloudflare Pages set VITE_API_URL to the backend's address, e.g. https://api.example.com
+const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+
 const pct = (p) => (p == null ? '–' : `${Math.round(p * 100)}%`)
 
 function Verdict({ combined }) {
@@ -97,7 +101,7 @@ export default function App() {
     body.append('image_url', imageUrl)
     if (file) body.append('image', file)
     try {
-      const r = await fetch('/api/classify', { method: 'POST', body })
+      const r = await fetch(`${API_URL}/api/classify`, { method: 'POST', body })
       const data = await r.json()
       if (!r.ok) throw new Error(data.detail || `HTTP ${r.status}`)
       setResult(data)

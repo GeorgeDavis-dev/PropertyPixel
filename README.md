@@ -28,6 +28,23 @@ npm run dev
 
 Open http://localhost:5173, type an address like `5/20 Bayley Street Marrickville` and add a photo, a screenshot or an image link.
 
+## Deploying the frontend on Cloudflare Pages
+
+Cloudflare Pages has to build the app first. Serving the `frontend` folder as it is gives an empty page. In Workers & Pages → your project → Settings → Build, use these settings:
+
+| Setting | Value |
+|---------|-------|
+| Production branch | `claude/sweet-mccarthy-dpvho3` until the PR is merged, then `main` |
+| Framework preset | React (Vite) |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Root directory | `frontend` |
+| Environment variable | `VITE_API_URL` = your backend's address |
+
+Then go to Deployments and retry the latest deployment.
+
+Cloudflare can't run the Python backend, because it needs PyTorch. Run the backend on a server or a PC, then put its address in `VITE_API_URL`. Leave `VITE_API_URL` empty for local development.
+
 ## Screenshots work as they are
 
 You can upload a phone screenshot of a listing photo straight from the app you browse with. The backend cuts the photo out of the white screen around it before it scores it.
